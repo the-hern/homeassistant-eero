@@ -11,6 +11,14 @@ This file covers two forks:
 
 ## Unreleased
 
+## [2.6.0](https://github.com/fulviofreitas/homeassistant-eero/compare/v2.5.0...v2.6.0) (2026-12-16)
+
+
+### Features
+
+* **services:** move, pause or block any device ([#66](https://github.com/fulviofreitas/homeassistant-eero/issues/66)) ([e1b8e1f](https://github.com/fulviofreitas/homeassistant-eero/commit/e1b8e1f3ce178cdc5c91b045b1663b3424b6989e))
+* **services:** update a DHCP reservation or port forward ([#67](https://github.com/fulviofreitas/homeassistant-eero/issues/67)) ([d4ca0ee](https://github.com/fulviofreitas/homeassistant-eero/commit/d4ca0ee0a39fb652f7a4d4e0141016a098ef9fe9))
+
 ## [2.5.0](https://github.com/fulviofreitas/homeassistant-eero/compare/v2.4.1...v2.5.0) (2026-12-08)
 
 
