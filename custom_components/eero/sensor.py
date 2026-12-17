@@ -20,6 +20,7 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfDataRate,
     UnitOfInformation,
+    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
@@ -421,6 +422,36 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
     EeroSensorEntityDescription(
         key="status",
         translation_key="status",
+    ),
+    EeroSensorEntityDescription(
+        key="last_reboot",
+        translation_key="last_reboot",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    EeroSensorEntityDescription(
+        key="uptime",
+        translation_key="uptime",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.DAYS,
+        suggested_display_precision=1,
+        # Increments every poll; keep it off the recorder by default and
+        # let users opt in. last_reboot (stable) is the enabled companion.
+        entity_registry_enabled_default=False,
+    ),
+    EeroSensorEntityDescription(
+        key="mesh_quality_bars",
+        translation_key="mesh_quality_bars",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="bars",
+        requires_value=True,
+    ),
+    EeroSensorEntityDescription(
+        key="backhaul_type",
+        translation_key="backhaul_type",
+        device_class=SensorDeviceClass.ENUM,
+        options=["wired", "wireless"],
+        requires_value=True,
     ),
     EeroSensorEntityDescription(
         key="usage_down",

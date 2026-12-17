@@ -938,6 +938,22 @@
             "last_active": {
                 "name": "Last Active"
             },
+            "last_reboot": {
+                "name": "Last Reboot"
+            },
+            "uptime": {
+                "name": "Uptime"
+            },
+            "mesh_quality_bars": {
+                "name": "Mesh Quality"
+            },
+            "backhaul_type": {
+                "name": "Backhaul",
+                "state": {
+                    "wired": "Wired",
+                    "wireless": "Wireless"
+                }
+            },
             "port_connection_status": {
                 "name": "Port {port_number} connection status"
             },

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import time
+from datetime import datetime, time
 from typing import TYPE_CHECKING, Any, cast
 
 from .const import (
@@ -162,6 +162,51 @@ class EeroDevice(EeroResource):
     def status(self) -> str | None:
         """Status."""
         return self.data.get("status")
+
+    @property
+    def last_reboot(self) -> datetime | None:
+        """Timestamp of this eero's last reboot.
+
+        The reboot marker the eero cloud reports for this node. Stable
+        between reboots, so it only changes when the node actually restarts
+        -- which is what makes it a clean discriminator for an update-driven
+        reboot vs. a real power loss. Field verified in the SDK's get_eeros
+        payload docs; parsed like the clients' ``last_active`` timestamp.
+        """
+        if last_reboot := self.data.get("last_reboot"):
+            try:
+                return datetime.fromisoformat(last_reboot)
+            except (TypeError, ValueError):
+                return None
+        return None
+
+    @property
+    def uptime(self) -> int | None:
+        """Seconds since this eero last rebooted (``uptime.since_last_reboot_s``)."""
+        return cast("int | None", (self.data.get("uptime") or {}).get("since_last_reboot_s"))
+
+    @property
+    def mesh_quality_bars(self) -> int | None:
+        """Mesh signal-quality bars for this node.
+
+        Reported for mesh (non-gateway) nodes; typically absent on the
+        gateway, whose sensor is gated behind requires_value. Field name
+        from the live app capture (notes/endpoints.md in the-hern/eero),
+        not independently confirmed in the public SDK.
+        """
+        return self.data.get("mesh_quality_bars")
+
+    @property
+    def backhaul_type(self) -> str | None:
+        """How this node reaches the rest of the mesh: ``wired`` or ``wireless``.
+
+        Derived from the node's ``wired`` flag (live-capture field). None
+        when the flag is absent, so the sensor is gated behind requires_value.
+        """
+        wired = self.data.get("wired")
+        if wired is None:
+            return None
+        return "wired" if wired else "wireless"
 
     @property
     def status_light_brightness(self) -> int | None:
