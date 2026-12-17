@@ -312,6 +312,12 @@ def test_last_reboot_parses_timestamp_or_none() -> None:
     parsed = make_eero(hub, last_reboot="2026-12-16T21:09:57+00:00").last_reboot
     assert parsed is not None
     assert parsed.year == 2026 and parsed.hour == 21
+    # HA's TIMESTAMP sensor requires tz-aware; offset-bearing stays aware.
+    assert parsed.tzinfo is not None
+    # A naive wire value (no offset) must still come back tz-aware (UTC).
+    naive = make_eero(hub, last_reboot="2026-12-16T21:09:57").last_reboot
+    assert naive is not None and naive.tzinfo is not None
+    assert naive.utcoffset().total_seconds() == 0
 
 
 def test_uptime_reads_nested_since_last_reboot_s() -> None:
@@ -325,6 +331,9 @@ def test_mesh_quality_bars_passthrough() -> None:
     hub = build_hub()
     assert make_eero(hub).mesh_quality_bars is None
     assert make_eero(hub, mesh_quality_bars=4).mesh_quality_bars == 4
+    # 0 is a valid reading, not "absent": it must pass through, not become None
+    # (the requires_value gate keys on None, so 0 still yields an entity).
+    assert make_eero(hub, mesh_quality_bars=0).mesh_quality_bars == 0
 
 
 def test_backhaul_type_derived_from_wired_flag() -> None:

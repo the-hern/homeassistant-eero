@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, time
+from datetime import UTC, datetime, time
 from typing import TYPE_CHECKING, Any, cast
 
 from .const import (
@@ -175,9 +175,14 @@ class EeroDevice(EeroResource):
         """
         if last_reboot := self.data.get("last_reboot"):
             try:
-                return datetime.fromisoformat(last_reboot)
+                parsed = datetime.fromisoformat(last_reboot)
             except (TypeError, ValueError):
                 return None
+            # HA's TIMESTAMP sensor rejects a naive datetime; the eero cloud
+            # reports UTC, so attach it when the wire value omits an offset.
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=UTC)
+            return parsed
         return None
 
     @property

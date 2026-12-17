@@ -427,6 +427,9 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
         key="last_reboot",
         translation_key="last_reboot",
         device_class=SensorDeviceClass.TIMESTAMP,
+        # Gated so a node/firmware that omits the field gets no permanent
+        # "unknown" entity, rather than one created eagerly.
+        requires_value=True,
     ),
     EeroSensorEntityDescription(
         key="uptime",
@@ -438,6 +441,7 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
         # Increments every poll; keep it off the recorder by default and
         # let users opt in. last_reboot (stable) is the enabled companion.
         entity_registry_enabled_default=False,
+        requires_value=True,
     ),
     EeroSensorEntityDescription(
         key="mesh_quality_bars",
