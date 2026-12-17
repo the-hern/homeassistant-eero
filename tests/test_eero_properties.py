@@ -303,3 +303,46 @@ async def test_async_set_nightlight_schedule_noop_when_times_not_strings() -> No
     await beacon.async_set_nightlight_schedule(None, None)
 
     assert sdk.calls == []
+
+
+def test_last_reboot_parses_timestamp_or_none() -> None:
+    hub = build_hub()
+    assert make_eero(hub).last_reboot is None
+    assert make_eero(hub, last_reboot="not-a-date").last_reboot is None
+    parsed = make_eero(hub, last_reboot="2026-12-16T21:09:57+00:00").last_reboot
+    assert parsed is not None
+    assert parsed.year == 2026 and parsed.hour == 21
+    # HA's TIMESTAMP sensor requires tz-aware; offset-bearing stays aware.
+    assert parsed.tzinfo is not None
+    # A naive wire value (no offset) must still come back tz-aware (UTC).
+    naive = make_eero(hub, last_reboot="2026-12-16T21:09:57").last_reboot
+    assert naive is not None and naive.tzinfo is not None
+    assert naive.utcoffset().total_seconds() == 0
+    # The live wire format (verified against a real get_eeros response) is
+    # nanosecond precision with a 'Z' suffix; must parse to tz-aware UTC.
+    real = make_eero(hub, last_reboot="2026-12-16T07:05:18.758068972Z").last_reboot
+    assert real is not None and real.tzinfo is not None
+    assert real.utcoffset().total_seconds() == 0
+
+
+def test_uptime_reads_nested_since_last_reboot_s() -> None:
+    hub = build_hub()
+    assert make_eero(hub).uptime is None
+    assert make_eero(hub, uptime={}).uptime is None
+    assert make_eero(hub, uptime={"since_last_reboot_s": 3600}).uptime == 3600
+
+
+def test_mesh_quality_bars_passthrough() -> None:
+    hub = build_hub()
+    assert make_eero(hub).mesh_quality_bars is None
+    assert make_eero(hub, mesh_quality_bars=4).mesh_quality_bars == 4
+    # 0 is a valid reading, not "absent": it must pass through, not become None
+    # (the requires_value gate keys on None, so 0 still yields an entity).
+    assert make_eero(hub, mesh_quality_bars=0).mesh_quality_bars == 0
+
+
+def test_backhaul_type_derived_from_wired_flag() -> None:
+    hub = build_hub()
+    assert make_eero(hub).backhaul_type is None
+    assert make_eero(hub, wired=True).backhaul_type == "wired"
+    assert make_eero(hub, wired=False).backhaul_type == "wireless"
