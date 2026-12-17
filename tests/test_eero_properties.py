@@ -318,6 +318,11 @@ def test_last_reboot_parses_timestamp_or_none() -> None:
     naive = make_eero(hub, last_reboot="2026-12-16T21:09:57").last_reboot
     assert naive is not None and naive.tzinfo is not None
     assert naive.utcoffset().total_seconds() == 0
+    # The live wire format (verified against a real get_eeros response) is
+    # nanosecond precision with a 'Z' suffix; must parse to tz-aware UTC.
+    real = make_eero(hub, last_reboot="2026-12-16T07:05:18.758068972Z").last_reboot
+    assert real is not None and real.tzinfo is not None
+    assert real.utcoffset().total_seconds() == 0
 
 
 def test_uptime_reads_nested_since_last_reboot_s() -> None:
